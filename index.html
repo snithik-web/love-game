@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vismaya ❤️ Snithik - 8 Second Hearts</title>
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: 'Comic Sans MS', cursive;
+    text-align: center;
+    background: linear-gradient(to top, #ffb3c1, #ffe6f0);
+}
+canvas {
+    display: block;
+    margin: auto;
+    margin-top: 60px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.3);
+}
+#hearts {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    font-size: 28px;
+    transition: all 0.3s;
+}
+#message {
+    position: absolute;
+    top: 35%;
+    width: 100%;
+    font-size: 22px;
+    display: none;
+    padding: 20px;
+    color: #fff;
+    text-shadow: 1px 1px 4px #ff6fa3;
+    white-space: pre-line;
+}
+#controls {
+    position: absolute;
+    bottom: 20px;
+    width: 100%;
+}
+.btn {
+    width: 65px;
+    height: 65px;
+    margin: 6px;
+    font-size: 26px;
+    border-radius: 50%;
+    border: none;
+    background: white;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+#restart {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 12px 25px;
+    border-radius: 25px;
+    border: none;
+    background: white;
+    font-size: 18px;
+    animation: bounce 1s ease infinite;
+}
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+/* Floating hearts background */
+.floating-heart {
+    position: absolute;
+    font-size: 20px;
+    color: #ff6fa3;
+    animation: float 6s linear infinite;
+}
+@keyframes float {
+    from { transform: translateY(100vh) rotate(0deg); opacity:1;}
+    to { transform: translateY(-10vh) rotate(360deg); opacity:0;}
+}
+</style>
+</head>
+<body>
+
+<div id="hearts">❤️❤️❤️</div>
+<canvas id="gameCanvas" width="320" height="400"></canvas>
+<div id="message"></div>
+
+<div id="controls">
+    <div>
+        <button class="btn" onclick="move('up')">⬆️</button>
+    </div>
+    <div>
+        <button class="btn" onclick="move('left')">⬅️</button>
+        <button class="btn" onclick="move('down')">⬇️</button>
+        <button class="btn" onclick="move('right')">➡️</button>
+    </div>
+</div>
+
+<button id="restart" onclick="resetGame()">Continue 💞</button>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const heartsDisplay = document.getElementById("hearts");
+const messageBox = document.getElementById("message");
+const restartBtn = document.getElementById("restart");
+
+let hearts = 3;
+let gameOver = false;
+let player = {x: 150, y: 180, size: 25};
+
+// Draw cute girl (circle)
+function drawPlayer(color="white", pulse=false){
+    ctx.clearRect(0,0,320,400);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    let radius = pulse ? 25 + Math.sin(Date.now()/200)*5 : 20;
+    ctx.arc(player.x, player.y, radius, 0, Math.PI*2);
+    ctx.fill();
+}
+
+// Floating hearts
+function createFloatingHeart(){
+    const heart = document.createElement("div");
+    heart.classList.add("floating-heart");
+    heart.innerHTML = "💖";
+    heart.style.left = Math.random()*100 + "vw";
+    heart.style.fontSize = (15+Math.random()*20)+"px";
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),6000);
+}
+setInterval(createFloatingHeart,500);
+
+// Move player
+function move(dir){
+    if(gameOver) return;
+    const step = 15;
+    if(dir==='up' && player.y-step>0) player.y -= step;
+    if(dir==='down' && player.y+step<canvas.height) player.y += step;
+    if(dir==='left' && player.x-step>0) player.x -= step;
+    if(dir==='right' && player.x+step<canvas.width) player.x += step;
+    drawPlayer();
+}
+
+// Update hearts display
+function updateHearts(){
+    let display = "";
+    for(let i=0;i<3;i++){
+        display += i<hearts?"❤️":"💔";
+    }
+    heartsDisplay.innerHTML = display;
+}
+
+// 8-second heart loss
+function startHeartCountdown(){
+    let interval = 2600; // 8 sec / 3 hearts approx
+    let count = 0;
+    const countdown = setInterval(()=>{
+        if(count<3){
+            hearts--;
+            updateHearts();
+            count++;
+        } 
+        if(count===3){
+            clearInterval(countdown);
+            showSnithikHeart();
+        }
+    },interval);
+}
+
+// Snithik heart moment
+function showSnithikHeart(){
+    gameOver = true;
+    drawPlayer("#ff4d6d", true);
+    messageBox.style.display = "block";
+    messageBox.innerHTML = "Wait... 💞<br>You have one more heart...<br>Snithik's heart. 💘";
+    setTimeout(()=>{
+        messageBox.innerHTML = "Even if you 'die' 🥺<br>You can continue the game.<br>Snithik will never break your heart. 💖";
+        restartBtn.style.display = "inline-block";
+        animatePulse();
+    },2500);
+}
+
+// Pulse animation
+function animatePulse(){
+    drawPlayer("#ff4d6d", true);
+    if(gameOver) requestAnimationFrame(animatePulse);
+}
+
+// Reset game
+function resetGame(){
+    hearts = 3;
+    gameOver = false;
+    updateHearts();
+    player = {x:150,y:180,size:25};
+    drawPlayer();
+    messageBox.style.display = "none";
+    startHeartCountdown();
+}
+
+// Init
+drawPlayer();
+updateHearts();
+startHeartCountdown();
+</script>
+
+</body>
+</html>
